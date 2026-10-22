@@ -362,7 +362,7 @@ int main(int argc, FAR char *argv[])
 
       /* Send the TX message */
 
-      msgsize = CAN_MSGLEN(can_dlc2bytes(msgdlc));
+      msgsize = CAN_MSGLEN(can_dlc2bytes(&txmsg.cm_hdr));
       nbytes = write(fd, &txmsg, msgsize);
       if (nbytes != msgsize)
         {
@@ -392,7 +392,7 @@ int main(int argc, FAR char *argv[])
       printf("  ID: %4" PRI_CAN_ID " DLC: %u\n",
              rxmsg.cm_hdr.ch_id, rxmsg.cm_hdr.ch_dlc);
 
-      msgbytes = can_dlc2bytes(rxmsg.cm_hdr.ch_dlc);
+      msgbytes = can_dlc2bytes(&rxmsg.cm_hdr);
 
 #ifdef CONFIG_CAN_ERRORS
       /* Check for error reports */
