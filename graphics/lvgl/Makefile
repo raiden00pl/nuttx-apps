@@ -85,6 +85,7 @@ endif
 ifeq ($(LVGL_VERSION),9.2.2)
 LVGL_PATCHES  = $(WD)/0001-nuttx-fbdev-use-virtual-framebuffer-offset.patch
 LVGL_PATCHES += $(WD)/0002-nuttx-image_cache-include-unistd.h.patch
+LVGL_PATCHES += $(WD)/0003-nuttx-cache-flat-build-only.patch
 endif
 
 LVGL_STAMP = $(LVGL_UNPACKNAME)/.nuttx_patched-$(LVGL_VERSION)

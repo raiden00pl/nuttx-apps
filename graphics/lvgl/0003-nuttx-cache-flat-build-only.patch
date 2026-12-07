@@ -1,0 +1,45 @@
+From: raiden00pl <raiden00@railab.me>
+Date: Thu, 3 Dec 2026 20:30:00 +0100
+Subject: [PATCH] nuttx: cache: use the cache maintenance in the flat build only
+
+up_invalidate_dcache() and up_flush_dcache() are kernel functions, not
+available to user space in the protected and kernel builds.  Register the
+draw buffer cache callbacks in the flat build only.
+
+Signed-off-by: raiden00pl <raiden00@railab.me>
+---
+diff --git a/src/drivers/nuttx/lv_nuttx_cache.c b/src/drivers/nuttx/lv_nuttx_cache.c
+--- a/src/drivers/nuttx/lv_nuttx_cache.c
++++ b/src/drivers/nuttx/lv_nuttx_cache.c
+@@ -12,6 +12,10 @@
+ 
+ #if LV_USE_NUTTX
+ 
++#include <nuttx/config.h>
++
++#ifdef CONFIG_BUILD_FLAT
++
+ #include "../../draw/lv_draw_buf_private.h"
+ #include <nuttx/cache.h>
+ 
+@@ -93,4 +97,20 @@
+     up_flush_dcache(start, end);
+ }
+ 
++#else /* CONFIG_BUILD_FLAT */
++
++/* The cache maintenance is a kernel interface.  In the protected and kernel
++ * builds the drivers keep memory shared with user space coherent.
++ */
++
++void lv_nuttx_cache_init(void)
++{
++}
++
++void lv_nuttx_cache_deinit(void)
++{
++}
++
++#endif /* CONFIG_BUILD_FLAT */
++
+ #endif /* LV_USE_NUTTX */

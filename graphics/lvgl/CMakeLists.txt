@@ -37,6 +37,8 @@ if(CONFIG_GRAPHICS_LVGL)
   )
   set(LVGL_IMAGE_CACHE_PATCH
       ${CMAKE_CURRENT_LIST_DIR}/0002-nuttx-image_cache-include-unistd.h.patch)
+  set(LVGL_CACHE_PATCH
+      ${CMAKE_CURRENT_LIST_DIR}/0003-nuttx-cache-flat-build-only.patch)
 
   if(NOT EXISTS ${LVGL_DIR}/.git)
     if("${LVGL_VERSION}" STREQUAL "9.2.2")
@@ -44,13 +46,15 @@ if(CONFIG_GRAPHICS_LVGL)
         DIRECTORY
         APPEND
         PROPERTY CMAKE_CONFIGURE_DEPENDS ${LVGL_FBDEV_PATCH}
-                 ${LVGL_IMAGE_CACHE_PATCH})
+                 ${LVGL_IMAGE_CACHE_PATCH} ${LVGL_CACHE_PATCH})
     endif()
 
     if(NOT EXISTS ${LVGL_STAMP}
        OR ("${LVGL_VERSION}" STREQUAL "9.2.2" AND ${LVGL_FBDEV_PATCH}
                                                   IS_NEWER_THAN ${LVGL_STAMP})
        OR ("${LVGL_VERSION}" STREQUAL "9.2.2" AND ${LVGL_IMAGE_CACHE_PATCH}
+                                                  IS_NEWER_THAN ${LVGL_STAMP})
+       OR ("${LVGL_VERSION}" STREQUAL "9.2.2" AND ${LVGL_CACHE_PATCH}
                                                   IS_NEWER_THAN ${LVGL_STAMP}))
       # Reset download stamps so a failed patch retries from a fresh archive.
       set(LVGL_SUBBUILD_DIR ${CMAKE_CURRENT_BINARY_DIR}/lvgl-subbuild)
@@ -66,7 +70,8 @@ if(CONFIG_GRAPHICS_LVGL)
         )
         set(LVGL_PATCH_COMMAND
             patch -s -N -p1 -d ${LVGL_DIR} -i ${LVGL_FBDEV_PATCH} COMMAND patch
-            -s -N -p1 -d ${LVGL_DIR} -i ${LVGL_IMAGE_CACHE_PATCH})
+            -s -N -p1 -d ${LVGL_DIR} -i ${LVGL_IMAGE_CACHE_PATCH} COMMAND patch
+            -s -N -p1 -d ${LVGL_DIR} -i ${LVGL_CACHE_PATCH})
       endif()
       FetchContent_Declare(
         lvgl_fetch
