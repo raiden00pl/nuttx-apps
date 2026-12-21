@@ -353,6 +353,32 @@ static int dhcpc_sendmsg(FAR struct dhcpc_state_s *pdhcpc,
 }
 
 /****************************************************************************
+ * Name: dhcpc_sendretry
+ *
+ * Description:
+ *   Send a DISCOVER or REQUEST.  A message that cannot be sent because
+ *   the link is down counts as lost and is sent again after the timeout.
+ *
+ ****************************************************************************/
+
+static int dhcpc_sendretry(FAR struct dhcpc_state_s *pdhcpc,
+                           FAR struct dhcpc_state *presult, int msgtype)
+{
+  if (dhcpc_sendmsg(pdhcpc, presult, msgtype) < 0)
+    {
+      if (errno != ENETUNREACH && errno != EHOSTUNREACH &&
+          errno != ENETDOWN)
+        {
+          return ERROR;
+        }
+
+      nwarn("WARNING: DHCP message %d not sent: %d\n", msgtype, errno);
+    }
+
+  return OK;
+}
+
+/****************************************************************************
  * Name: dhcpc_parseoptions
  ****************************************************************************/
 
@@ -856,7 +882,7 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
       /* Send the DISCOVER command */
 
       ninfo("Broadcast DISCOVER\n");
-      if (dhcpc_sendmsg(pdhcpc, presult, DHCPDISCOVER) < 0)
+      if (dhcpc_sendretry(pdhcpc, presult, DHCPDISCOVER) < 0)
         {
           return ERROR;
         }
@@ -934,7 +960,7 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
       netlib_set_ipv4addr(pdhcpc->interface, &oldaddr);
 
       ninfo("Send REQUEST\n");
-      if (dhcpc_sendmsg(pdhcpc, presult, DHCPREQUEST) < 0)
+      if (dhcpc_sendretry(pdhcpc, presult, DHCPREQUEST) < 0)
         {
           return ERROR;
         }
