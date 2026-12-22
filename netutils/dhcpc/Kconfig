@@ -42,7 +42,8 @@ config NETUTILS_DHCPC_RECV_TIMEOUT_MS
 	int "Number of receive timeout in millisecond"
 	default 3000
 	---help---
-		This is the timeout value when dhcp client receives response
+		This is the timeout value when dhcp client receives response.
+		It is doubled after each retransmission.
 
 config NETUTILS_DHCPC_RETRIES
 	int "Number of retries for dhcp client request"

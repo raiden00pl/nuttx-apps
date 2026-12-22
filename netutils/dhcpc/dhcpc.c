@@ -841,6 +841,7 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
   int     retries;
   int     state;
   clock_t start;
+  clock_t timeout;
 
   memset(presult, 0, sizeof(*presult));
 
@@ -871,6 +872,7 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
    */
 
   state = STATE_INITIAL;
+  timeout = CONFIG_NETUTILS_DHCPC_RECV_TIMEOUT_MS;
   do
     {
       if (pdhcpc->cancel)
@@ -925,8 +927,12 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
               return ERROR;
             }
         }
-      while (state == STATE_INITIAL && CLOCK2MSEC(clock() - start) <
-             CONFIG_NETUTILS_DHCPC_RECV_TIMEOUT_MS);
+      while (state == STATE_INITIAL &&
+             CLOCK2MSEC(clock() - start) < timeout);
+
+      /* RFC 2131: double the delay before each retransmission */
+
+      timeout *= 2;
     }
   while (state == STATE_INITIAL &&
          retries < CONFIG_NETUTILS_DHCPC_RETRIES);
@@ -943,6 +949,7 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
    */
 
   retries = 0;
+  timeout = CONFIG_NETUTILS_DHCPC_RECV_TIMEOUT_MS;
   do
     {
       if (pdhcpc->cancel)
@@ -1041,8 +1048,12 @@ int dhcpc_request(FAR void *handle, FAR struct dhcpc_state *presult)
               return ERROR;
             }
         }
-      while (state == STATE_HAVE_OFFER && CLOCK2MSEC(clock() - start) <
-             CONFIG_NETUTILS_DHCPC_RECV_TIMEOUT_MS);
+      while (state == STATE_HAVE_OFFER &&
+             CLOCK2MSEC(clock() - start) < timeout);
+
+      /* RFC 2131: double the delay before each retransmission */
+
+      timeout *= 2;
     }
   while (state == STATE_HAVE_OFFER &&
          retries < CONFIG_NETUTILS_DHCPC_RETRIES);
