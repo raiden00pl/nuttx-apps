@@ -332,11 +332,13 @@ int main(int argc, FAR char *argv[])
 
       fflush(stdout);
 
-      /* Get the dutycycle data using the ioctl */
+      /* Get the dutycycle data using the ioctl.  ENOTSUP: the capture
+       * cannot measure the duty.
+       */
 
       ret = ioctl(fd, CAPIOC_DUTYCYCLE,
                   (unsigned long)((uintptr_t)&dutycycle));
-      if (ret < 0)
+      if (ret < 0 && errno != ENOTSUP)
         {
           printf("cap_main: ioctl(CAPIOC_DUTYCYCLE) failed: %d\n", errno);
           exitval = EXIT_FAILURE;
@@ -345,7 +347,7 @@ int main(int argc, FAR char *argv[])
 
       /* Print the sample data on successful return */
 
-      else
+      else if (ret >= 0)
         {
           printf("pwm duty cycle: %d %% \n", dutycycle);
         }
