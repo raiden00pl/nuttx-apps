@@ -294,6 +294,7 @@ int main(int argc, FAR char *argv[])
   if (ret < 0)
     {
       int errcode = errno;
+
       if (errcode == EAGAIN)
         {
           printf("cpu_main: Five second timeout with no signal\n");
